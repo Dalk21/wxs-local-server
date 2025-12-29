@@ -1,0 +1,33 @@
+access_key: 4dc77e24801e8d21ea9ef72a9506ba0f
+custom_assets:
+  backgrounds:
+  - cc_bg.png
+  - 36hr_bg.png
+  - golf_bg.png
+  - airport.png
+  enabled: false
+duration:
+  36hr: 8
+  cc: 10
+  radar: 18
+location:
+  primary: Harrison, AR
+  secondary:
+  - St. Paul, MN
+  - Bloomington, MN
+order:
+  36hr: 3
+  cc: 1
+  radar: 2
+output:
+  path: out/824197/
+  resolution: '3:2'
+products:
+  36hr: true
+  airport: true
+  cc: true
+  golf: true
+  radar: true
+provider:
+  logo: providerlogo.png
+  name: Provider

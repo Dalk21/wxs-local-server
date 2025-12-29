@@ -1,0 +1,43 @@
+access_key: "4dc77e24801e8d21ea9ef72a9506ba0f" # Borrowed from WIST auth
+
+provider:
+  name: "Provider"
+  logo: "providerlogo.png"
+
+location:
+  primary: "Harrison, AR"
+  secondary:
+    - "St. Paul, MN"
+    - "Bloomington, MN"
+
+# LIST OF PRODUCTS:
+# cc - Current Conditions using primary location
+order:
+  cc: 1
+  radar: 2
+  36hr: 3
+
+duration:
+  cc: 10
+  radar: 18
+  36hr: 8
+
+products:
+  cc: true
+  36hr: true
+  radar: false
+  golf: true
+  airport: true
+
+custom_assets:
+  enabled: false
+  backgrounds:
+    - "cc_bg.png"
+    - "36hr_bg.png"
+    - "golf_bg.png"
+    - "airport.png"
+
+output:
+  path: "out/824197/" # Can we remove this? I generally just want it to be out/<headend id>/ and having the client be able to change this wouldn't be secure.
+  # Unless this output path is for where it outputs on the client lol.
+  resolution: "3:2"

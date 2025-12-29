@@ -1,0 +1,25 @@
+headend_id: "824197"
+access_key: "4dc77e24801e8d21ea9ef72a9506ba0f"
+zip_code: "72601"
+
+provider:
+  name: "Provider"
+  logo: "providerlogo.png"
+
+products:
+  cc: true  
+  36hr: true
+  golf: true
+  airport: true
+
+custom_assets:
+  enabled: true
+  backgrounds:
+    cc: "Background.png"
+    36hr: "Background.png"
+    golf: "Background.png"
+    airport: "Background.png"
+
+output:
+  path: "out/824197/"
+  resolution: "3:2"

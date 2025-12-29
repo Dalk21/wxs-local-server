@@ -1,0 +1,22 @@
+{
+  "dependencies": {
+    "aedes": "^0.51.3",
+    "axios": "^1.13.2",
+    "fs": "^0.0.1-security",
+    "http": "^0.0.1-security",
+    "net": "^1.0.2",
+    "path": "^0.12.7",
+    "websocket-stream": "^5.5.2"
+  },
+  "name": "wxs-xl-server",
+  "version": "1.0.0",
+  "description": "Server powering data for SusieQable & Dalked's Weatherscan Local emulator.",
+  "main": "server.js",
+  "devDependencies": {},
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js"
+  },
+  "author": "SusieQ & Dalked",
+  "license": "ISC"
+}

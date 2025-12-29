@@ -1,0 +1,13 @@
+plans for this
+client pushes a few things and the config
+config defines products it wants
+provider logo 
+access key (possibly "borrow" from WIST auth)
+custom background images
+and a custom generated headend id (6 digit rand)
+upon pushing it sends a zip file with the name of the zip being the headend id 
+server extracts and deletes the zip with the headend id leaving a headend's config and custom assets present
+so when it runs a loop of the different headends it generates products and sends them to an out folder
+the folders in out have their corresponding headend id as the folders name
+when all products are done being generated, server pushes a zip file back with the product images
+client takes this zip, takes the files to an output folder and runs them in a loop with music and shit
