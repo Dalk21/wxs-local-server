@@ -2,6 +2,8 @@ from PIL import Image, ImageDraw, ImageFont, ImageColor
 import datetime
 import math
 import requests
+import yaml
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
 icon_lookup = {
@@ -482,7 +484,7 @@ def paginate_text(text, font_size, max_width, char_width_factor=0.6):
     return that
 
 
-def generate_weather_image(location, provider_logo_file, background_file, width=720, height=480, headend_id=000000):
+def generate_weather_image(location, provider_logo_file, background_file, width=720, height=480, headend_id=000000, config_path=None):
     """
     Generate a weather conditions image.
     
@@ -495,19 +497,39 @@ def generate_weather_image(location, provider_logo_file, background_file, width=
     Returns:
         Path to saved image file
     """
-    OVERLAY_PATH = "./assets/wxscanxl/daydesc-forecast-skeleton.png"
-    istarWhite = ImageColor.getrgb("#C6C6C6")
-    istarBlue = ImageColor.getrgb("#C6C6C6")
+    overlay_default = Path("./assets/wxscanxl/daydesc-forecast-skeleton.png")
+    overlay_no_logo = Path("./assets/wxscanxl/logo-section_no/daydesc-forecast-skeleton-no.png")
+    overlay_path = overlay_default
+    istarWhite = ImageColor.getrgb("#e8e8e8")
+    istarBlue = ImageColor.getrgb("#e8e8e8")
     yeller = ImageColor.getrgb("#ddc879")
     
     data = fetch_weather_data(location)[0]
-    
-    background = Image.open(background_file).convert("RGBA")
-    
+
+    if config_path:
+        try:
+            with open(config_path, "r") as f:
+                config_data = yaml.safe_load(f) or {}
+            output_cfg = config_data.get("output", {})
+            if output_cfg.get("logo-section") is False:
+                overlay_path = overlay_no_logo
+        except Exception as e:
+            print(f"Warning: Could not load config from {config_path}: {e}")
+
+    background_path = Path(background_file)
+    overlay_exists = overlay_path.exists()
+    background_exists = background_path.exists()
+    if not background_exists:
+        raise FileNotFoundError(f"Background file not found: {background_path}")
+    if not overlay_exists:
+        raise FileNotFoundError(f"Overlay file not found: {overlay_path}")
+
+    print(f"36hr overlay 1 selected: {overlay_path} (exists={overlay_exists})")
+
+    background = Image.open(background_path).convert("RGBA")
     background = background.resize((640, 480), Image.LANCZOS)
-    
-    overlay = Image.open(OVERLAY_PATH).convert("RGBA")
-    
+
+    overlay = Image.open(overlay_path).convert("RGBA")
     overlay = overlay.resize((640, 480), Image.LANCZOS)
 
     background.alpha_composite(overlay, (0, 0))

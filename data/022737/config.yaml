@@ -6,11 +6,23 @@ location:
     - "Springdale, AR"
     - "Bentonville, AR"
 
+splash-loc: "Harrison"
+
+lineup:
+  - "splash"
+  - "provider"
+  - "cc"
+  - "36hr"
+  - "golf"
+  - "airport"
+
 provider:
-  name: "Provider"
+  name: "Cox Digital Cable"
   logo: "providerlogo.png"
 
 products:
+  provider: true
+  splash: true
   cc: true  
   36hr: true
   golf: true
@@ -27,3 +39,4 @@ custom_assets:
 output:
   path: "out/824197/"
   resolution: "3:2"
+  logo-section: False

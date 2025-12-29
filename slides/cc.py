@@ -470,58 +470,57 @@ def generate_weather_image(location, provider_logo_file, background_file, width=
     Returns:
         Path to saved image file
     """
-    OVERLAY_PATH = "./assets/wxscanxl/current-conditions-skeleton.png"
-    istarWhite = ImageColor.getrgb("#C6C6C6")
-    istarBlue = ImageColor.getrgb("#C6C6C6")
+    overlay_default = Path("./assets/wxscanxl/current-conditions-skeleton.png")
+    overlay_no_logo = Path("./assets/wxscanxl/logo-section_no/current-conditions-skeleton-no.png")
+    overlay_path = overlay_default
+    istarWhite = ImageColor.getrgb("#e8e8e8")
+    istarBlue = ImageColor.getrgb("#e8e8e8")
     
     data = fetch_weather_data(location)
     
-    # Check for custom background from config
+    config_data = None
     actual_background_file = background_file
     if config_path:
         try:
             with open(config_path, 'r') as f:
-                config = yaml.safe_load(f)
-            custom_bg = config.get('custom_assets', {}).get('backgrounds', {}).get('cc') if config else None
+                config_data = yaml.safe_load(f) or {}
+
+            custom_bg = config_data.get('custom_assets', {}).get('backgrounds', {}).get('cc')
             if custom_bg:
                 config_dir = Path(config_path).parent
                 custom_bg_path = config_dir / custom_bg
                 if custom_bg_path.exists():
                     actual_background_file = str(custom_bg_path)
+
+            output_cfg = config_data.get('output', {})
+            if output_cfg.get('logo-section') is False:
+                overlay_path = overlay_no_logo
         except Exception as e:
             print(f"Warning: Could not load config from {config_path}: {e}")
 
-    if not Path(actual_background_file).exists():
-        raise FileNotFoundError(f"Background file not found: {actual_background_file}")
+    background_path = Path(actual_background_file)
+    background_exists = background_path.exists()
+    if not background_exists:
+        raise FileNotFoundError(f"Background file not found: {background_path}")
 
-    print(f"CC background selected: {actual_background_file} (exists={Path(actual_background_file).exists()})")
+    overlay_exists = overlay_path.exists()
+    if not overlay_exists:
+        raise FileNotFoundError(f"Overlay file not found: {overlay_path}")
 
-    background = Image.open(actual_background_file).convert("RGBA")
+    print(f"CC background selected: {background_path} (exists={background_exists})")
+    print(f"CC overlay selected: {overlay_path} (exists={overlay_exists})")
+
+    background = Image.open(background_path).convert("RGBA")
     
     # Compose at base 640x480 (overlay grid coordinates are tuned for this size)
     base_w, base_h = 640, 480
     background = background.resize((base_w, base_h), Image.LANCZOS)
-    # Debug: save background before overlay to confirm which image is used
-    try:
-        debug_dir = Path(f"./data/{headend_id}")
-        debug_dir.mkdir(parents=True, exist_ok=True)
-        background.save(debug_dir / "_debug_bg.png", "PNG")
-    except Exception:
-        pass
-    
-    overlay = Image.open(OVERLAY_PATH).convert("RGBA")
+    overlay = Image.open(overlay_path).convert("RGBA")
 
     overlay = overlay.resize((640, 480), Image.LANCZOS)
-    
-    background.alpha_composite(overlay, (0, 0))
 
-    # Debug: save after overlay to see combined result
-    try:
-        debug_dir = Path(f"./data/{headend_id}")
-        debug_dir.mkdir(parents=True, exist_ok=True)
-        background.save(debug_dir / "_debug_after_overlay.png", "PNG")
-    except Exception:
-        pass
+    # Layer order: background (bottom) -> skeleton overlay (middle) -> data drawn next
+    background.alpha_composite(overlay, (0, 0))
     
     draw = ImageDraw.Draw(background)
     

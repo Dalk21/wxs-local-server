@@ -9,9 +9,11 @@ import slides.ext_1
 import slides.ext_2
 import slides.ext_3
 import slides.cc
+import slides.splash
+import slides.provider
 import slides.radar
 
-BROKER_HOST = "192.168.50.101"
+BROKER_HOST = "192.168.1.20"
 BROKER_PORT = 8080
 API_KEY = "b63e4baafd92c9e03f888927d8741d59"
 
@@ -86,6 +88,8 @@ def generate_slides_for_headend(headend_id, config):
         config['products']['36hr'] = True
         config['duration']['36hr'] = 10
         config['order']['36hr'] = 2
+        config['products']['splash'] = False
+        config['products']['provider'] = False
         config['location']['primary'] = "New York City"
         config['provider'] = {
             'name': "Default Provider",
@@ -104,6 +108,8 @@ def generate_slides_for_headend(headend_id, config):
         height = 480
 
     products = config.get('products', {})
+    products.setdefault('splash', True)
+    products.setdefault('provider', False)
     config_path = f"data/{headend_id}/config.yaml"
     custom_assets = config.get('custom_assets', {}) if isinstance(config, dict) else {}
 
@@ -124,19 +130,6 @@ def generate_slides_for_headend(headend_id, config):
     save_headend_config(headend_id, config)
     generated_files.append(f"out/{headend_id}/config.yaml")
 
-    # Include debug background if present (written by cc.py) so it can be inspected from the zip
-        # Include debug backgrounds if present (written by cc.py) so they can be inspected from the zip
-    for dbg_name in ["_debug_bg.png", "_debug_after_overlay.png"]:
-        dbg_src = f"data/{headend_id}/{dbg_name}"
-        if os.path.exists(dbg_src):
-            dbg_dst = f"out/{headend_id}/{dbg_name}"
-            try:
-                shutil.copy2(dbg_src, dbg_dst)
-                generated_files.append(dbg_dst)
-                print(f"Copied debug background to output: {dbg_dst}")
-            except Exception as e:
-                print(f"Warning: could not copy debug background {dbg_name}: {e}")
-
     if products.get('cc', False):
         bg_file = resolve_background('cc')
         try:
@@ -154,6 +147,36 @@ def generate_slides_for_headend(headend_id, config):
                 print(f"Generated CC slide: {output_file}")
         except Exception as e:
             print(f"Error generating CC slide: {e}")
+
+    if products.get('splash', False):
+        try:
+            output_file = slides.splash.generate_splash_slide(
+                headend_id=headend_id,
+                provider_logo_file=provider_logo,
+                width=width,
+                height=height,
+                config_path=config_path
+            )
+            if output_file:
+                generated_files.append(output_file)
+                print(f"Generated Splash slide: {output_file}")
+        except Exception as e:
+            print(f"Error generating Splash slide: {e}")
+
+    if products.get('provider', False):
+        try:
+            output_file = slides.provider.generate_provider_slide(
+                headend_id=headend_id,
+                provider_logo_file=provider_logo,
+                width=width,
+                height=height,
+                config_path=config_path
+            )
+            if output_file:
+                generated_files.append(output_file)
+                print(f"Generated Provider slide: {output_file}")
+        except Exception as e:
+            print(f"Error generating Provider slide: {e}")
     
     if products.get('36hr', False):
         bg_file = resolve_background('36hr')
@@ -164,7 +187,8 @@ def generate_slides_for_headend(headend_id, config):
                 background_file=bg_file,
                 width = width,
                 height = height,
-                headend_id=headend_id
+                headend_id=headend_id,
+                config_path=config_path
             )
             if output_file:
                 generated_files.append(output_file)
@@ -176,7 +200,8 @@ def generate_slides_for_headend(headend_id, config):
                 background_file=bg_file,
                 width=width,
                 height=height,
-                headend_id=headend_id
+                headend_id=headend_id,
+                config_path=config_path
             )
             if output_file:
                 generated_files.append(output_file)
@@ -188,7 +213,8 @@ def generate_slides_for_headend(headend_id, config):
                 background_file=bg_file,
                 width=width,
                 height=height,
-                headend_id=headend_id
+                headend_id=headend_id,
+                config_path=config_path
             )
             if output_file:
                 generated_files.append(output_file)
