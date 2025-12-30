@@ -1,0 +1,34 @@
+headend_id: '052579'
+location:
+  primary: Chattanooga
+  secondary:
+    - Bronx
+    - Brooklyn
+    - Manhattan
+    - Queens
+    - Staten Island
+products:
+  cc: false
+  36hr: false
+  extended: false
+  regional_obs: false
+  almanac: false
+  splash: false
+  provider: false
+  radar: true
+lineup:
+  - splash
+  - provider
+  - cc
+  - regional_obs
+  - radar
+  - 36hr
+  - extended
+  - almanac
+provider:
+  name: cock cable communication
+  logo: providerlogo.png
+output:
+  resolution: '3:2'
+  logo-section: true
+duration: {}

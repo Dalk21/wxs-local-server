@@ -1,0 +1,34 @@
+duration: {}
+location:
+  primary: New York City
+  secondary:
+  - Bronx
+  - Brooklyn
+  - Manhattan
+  - Queens
+  - Staten Island
+products:
+  cc: true
+  36hr: true
+  extended: true
+  regional_obs: true
+  almanac: true
+  splash: false
+  provider: false
+  radar: false
+lineup:
+- splash
+- provider
+- cc
+- regional_obs
+- radar
+- 36hr
+- extended
+- almanac
+provider:
+  name: Default Provider
+  logo: providerlogo.png
+headend_id: '379553'
+output:
+  resolution: '2:3'
+  logo-section: true

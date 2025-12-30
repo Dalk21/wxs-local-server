@@ -98,8 +98,13 @@ aedes.authorizePublish = function(client, packet, callback) {
     console.log(`Publish allowed for client ${client.id} to topic: ${packet.topic}`);
     callback(null);
   } else {
+    if(packet.topic.startsWith("uploads/")) {
+      console.log(`Publish allowed for client ${client.id} to topic: ${packet.topic}`);
+    callback(null);
+    } else {
     console.warn(`Publish denied for client ${client.id} to topic: ${packet.topic}`);
     callback(new Error('Publish not authorized'));
+    }
   }
 };
 
@@ -113,6 +118,14 @@ aedes.authorizeSubscribe = function(client, subscription, callback) {
   
   const clientKey = clientInfo.clientKey;
   const topic = subscription.topic;
+
+  // Allow API key clients to subscribe broadly to uploads/* and wxsxl/*
+  if (clientInfo.apiKey === PUBLISH_API_KEY) {
+    if (topic.startsWith('uploads/') || topic.startsWith('wxsxl/')) {
+      console.log(`Subscribe allowed (api-key) for ${clientKey} to topic: ${topic}`);
+      return callback(null, subscription);
+    }
+  }
   
   if (!permissions[clientKey]) {
     permissions[clientKey] = [topic];

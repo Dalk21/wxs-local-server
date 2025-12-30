@@ -1,0 +1,34 @@
+headend_id: '744338'
+location:
+  primary: New York City
+  secondary:
+    - Bronx
+    - Brooklyn
+    - Manhattan
+    - Queens
+    - Staten Island
+products:
+  cc: true
+  36hr: true
+  extended: true
+  regional_obs: true
+  almanac: true
+  splash: false
+  provider: true
+  radar: false
+lineup:
+  - splash
+  - provider
+  - cc
+  - regional_obs
+  - radar
+  - 36hr
+  - extended
+  - almanac
+provider:
+  name: SexCOM
+  logo: providerlogo.png
+output:
+  resolution: '4:3'
+  logo-section: true
+duration: {}

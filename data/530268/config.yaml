@@ -1,0 +1,33 @@
+headend_id: '530268'
+location:
+  primary: Minneapolis
+  secondary:
+    - Duluth MN
+    - Rochester MN
+    - St. Paul MN
+    - Saint Cloud MN
+products:
+  cc: true
+  36hr: true
+  extended: true
+  regional_obs: true
+  almanac: true
+  splash: true
+  provider: true
+  radar: false
+lineup:
+  - splash
+  - provider
+  - cc
+  - regional_obs
+  - radar
+  - 36hr
+  - extended
+  - almanac
+provider:
+  name: Cox Communications
+  logo: providerlogo.png
+output:
+  resolution: '3:2'
+  logo-section: false
+duration: {}

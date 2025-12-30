@@ -1,0 +1,30 @@
+headend_id: '676767676767'
+location:
+  primary: Portland
+  secondary:
+    - Portland
+products:
+  cc: true
+  36hr: true
+  extended: true
+  regional_obs: true
+  almanac: true
+  splash: false
+  provider: false
+  radar: false
+lineup:
+  - splash
+  - provider
+  - cc
+  - regional_obs
+  - radar
+  - 36hr
+  - extended
+  - almanac
+provider:
+  name: Default Provider
+  logo: providerlogo.png
+output:
+  resolution: '3:2'
+  logo-section: true
+duration: {}

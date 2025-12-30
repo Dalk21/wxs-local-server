@@ -1,0 +1,33 @@
+duration: {}
+location:
+  primary: Minneapolis
+  secondary:
+  - St. Paul, MN
+  - Bloomington, MN
+  - St. Cloud
+  - Rochester, MN
+products:
+  cc: true
+  36hr: true
+  extended: true
+  regional_obs: true
+  almanac: true
+  splash: true
+  provider: true
+  radar: true
+lineup:
+- splash
+- provider
+- cc
+- regional_obs
+- radar
+- 36hr
+- extended
+- almanac
+provider:
+  name: The Dalk Network
+  logo: providerlogo.png
+headend_id: '292441'
+output:
+  resolution: '2:3'
+  logo-section: true

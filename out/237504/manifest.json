@@ -1,0 +1,11 @@
+{
+  "saveNewConfig": true,
+  "durations": {
+    "cc": 8,
+    "36hr": 10,
+    "extended": 12,
+    "regional_obs": 10,
+    "almanac": 10,
+    "radar": 18
+  }
+}

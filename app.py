@@ -5,15 +5,18 @@ import os
 import zipfile
 import shutil
 import yaml
+import slides.almanac
 import slides.ext_1
 import slides.ext_2
 import slides.ext_3
 import slides.cc
+import slides.extd_fcst
+import slides.local_obs
 import slides.splash
 import slides.provider
 import slides.radar
 
-BROKER_HOST = "192.168.1.20"
+BROKER_HOST = "192.168.50.101"
 BROKER_PORT = 8080
 API_KEY = "b63e4baafd92c9e03f888927d8741d59"
 
@@ -37,7 +40,13 @@ def save_headend_config(headend_id, config_data):
         os.makedirs(os.path.dirname(config_path), exist_ok=True)
 
         with open(config_path, 'w') as f:
-            yaml.safe_dump(config_data, f, default_flow_style=False)
+            yaml.safe_dump(
+                config_data,
+                f,
+                default_flow_style=False,  # block style
+                sort_keys=False,           # preserve order
+                allow_unicode=True
+            )
 
         return True
     except Exception as e:
@@ -46,15 +55,48 @@ def save_headend_config(headend_id, config_data):
 
 def generate_slides_for_headend(headend_id, config):
     """Generate all requested slides for a headend"""
-    output_dir = './out/' + headend_id
+    output_dir = os.path.join('./out', headend_id)
     os.makedirs(output_dir, exist_ok=True)
-    
+
+    # Clear existing files
     for file in os.listdir(output_dir):
         file_path = os.path.join(output_dir, file)
         if os.path.isfile(file_path):
             os.remove(file_path)
-    
-    generated_files = []
+    generated_files = [] 
+    locationsForRegional = ()
+
+    default_products_durations = {
+        "cc": 8,
+        "36hr": 10,
+        "extended": 12,
+        "regional_obs": 10,
+        "almanac": 10,
+        "radar": 18
+    }
+
+    # Ensure config has a duration dict
+    config.setdefault("duration", {})
+
+    # Build final durations (config overrides defaults)
+    durations = {}
+    for product, default_duration in default_products_durations.items():
+        durations[product] = config["duration"].get(product, default_duration)
+
+    manifest = {
+        "saveNewConfig": True,
+        "durations": durations
+    }
+
+    manifest_path = os.path.join(output_dir, "manifest.json")
+    with open(manifest_path, "w", encoding="utf-8") as f:
+        json.dump(manifest, f, indent=2)
+
+    try:
+        for loc in config['location']['secondary']:
+            locationsForRegional = locationsForRegional + (loc,)
+    except Exception:
+        locationsForRegional = ("Bronx", "Brooklyn", "Manhattan", "Queens", "Staten Island")
     shutil.copy2('assets/wxscanxl/upgrading.png', output_dir)
     generated_files.append(output_dir + '/upgrading.png')
     try:
@@ -80,22 +122,26 @@ def generate_slides_for_headend(headend_id, config):
     except Exception:
         config['location'] = {}
         config['products'] = {}
-        config['order'] = {}
-        config['duration'] = {}
+        config['lineup'] = {}
         config['products']['cc'] = True
-        config['duration']['cc'] = 10
-        config['order']['cc'] = 1
         config['products']['36hr'] = True
-        config['duration']['36hr'] = 10
-        config['order']['36hr'] = 2
+        config['products']['extended'] = True
+        config['products']['regional_obs'] = True
+        config['products']['almanac'] = True
         config['products']['splash'] = False
         config['products']['provider'] = False
+        config['products']['radar'] = False
+        config['lineup'] = ["splash", "provider", "cc", "regional_obs", "radar", "36hr", "extended", "almanac"]
         config['location']['primary'] = "New York City"
+        config['location']['secondary'] = ["Bronx", "Brooklyn", "Manhattan", "Queens", "Staten Island"]
         config['provider'] = {
             'name': "Default Provider",
             'logo': "providerlogo.png"
         }
         config['headend_id'] = headend_id
+        config['provider'] = {}
+        config['provider']['name'] = "Default Provider"
+        config['provider']['logo'] = "providerlogo.png"
         location = "New York City"
     try:
         if config['output']['resolution'] == "4:3":
@@ -104,6 +150,7 @@ def generate_slides_for_headend(headend_id, config):
     except Exception:
         config['output'] = {}
         config['output']['resolution'] = "2:3"
+        config['output']['logo-section'] = True
         width = 720
         height = 480
 
@@ -129,6 +176,7 @@ def generate_slides_for_headend(headend_id, config):
     
     save_headend_config(headend_id, config)
     generated_files.append(f"out/{headend_id}/config.yaml")
+
 
     if products.get('cc', False):
         bg_file = resolve_background('cc')
@@ -222,7 +270,6 @@ def generate_slides_for_headend(headend_id, config):
         except Exception as e:
             print(f"Error generating 36hr slide: {e}")
 
-
     if products.get('radar', False):
         try:
             output_file = slides.radar.create_radar_gif(
@@ -238,6 +285,61 @@ def generate_slides_for_headend(headend_id, config):
                 print(f"Generated Radar slide: {output_file}")
         except Exception as e:
             print(f"Error generating Radar slide: {e}")
+    
+    if products.get('regional_obs', False):
+        bg_file = resolve_background('regional')
+        try:
+            output_file = slides.local_obs.generate_weather_image(
+                location=locationsForRegional,  # You may want to get this from config
+                provider_logo_file=provider_logo,
+                background_file=bg_file,
+                width = width,
+                height = height,
+                headend_id=headend_id,
+                config_path=config_path
+            )
+            if output_file:
+                generated_files.append(output_file)
+                print(f"Generated Regional OBS slide: {output_file}")
+        except Exception as e:
+            print(f"Error generating Regional OBS slide: {e}")
+
+    if products.get('extended', False):
+        bg_file = resolve_background('extended')
+        try:
+            output_file = slides.extd_fcst.generate_weather_image(
+                location=location,  # You may want to get this from config
+                provider_logo_file=provider_logo,
+                background_file=bg_file,
+                width = width,
+                height = height,
+                headend_id=headend_id,
+                config_path=config_path
+            )
+            if output_file:
+                generated_files.append(output_file)
+                print(f"Generated Extended Forecast slide: {output_file}")
+        except Exception as e:
+            print(f"Error generating Extended Forecast slide: {e}")
+
+    if products.get('almanac', False):
+        bg_file = resolve_background('almanac')
+        try:
+            output_file = slides.almanac.generate_weather_image(
+                location=location,  # You may want to get this from config
+                provider_logo_file=provider_logo,
+                background_file=bg_file,
+                width = width,
+                height = height,
+                headend_id=headend_id,
+                config_path=config_path
+            )
+            if output_file:
+                generated_files.append(output_file)
+                print(f"Generated Almanac slide: {output_file}")
+        except Exception as e:
+            print(f"Error generating Almanac slide: {e}")
+
     # Add other products here (36hr, golf, airport) as needed
     # if products.get('36hr', False):
     #     # Generate 36 hour forecast
