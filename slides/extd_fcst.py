@@ -9,6 +9,7 @@ from zoneinfo import ZoneInfo
 BASE_DIR = Path(__file__).resolve().parent.parent
 ASSETS_DIR = BASE_DIR / "assets"
 FONTS_DIR = ASSETS_DIR / "wxscanxl" / "font"
+MAX_LOGO_SIZE = (184, 78)
 
 def font_path(filename: str) -> str:
     return str(FONTS_DIR / filename)
@@ -531,11 +532,24 @@ def generate_weather_image(location, provider_logo_file, background_file, width=
         if i > 4 or data['day'] == 0:
             print("Not doing today")
         else:
-            icon_code = int(str(data["iconExtended"]))
-            icon_file = icon_lookup.get(icon_code, {'iconFile': 'BlankIcon.png', 'textModifier': 'No Data'})
+            icon_code = data.get("iconExtended") or data.get("iconCode") or data.get("icon") or 0
+            try:
+                icon_code = int(str(icon_code))
+            except Exception:
+                icon_code = 0
+
+            fallback_phrase = (
+                data.get("wxPhraseLong")
+                or data.get("wxPhraseShort")
+                or data.get("wxPhrase")
+                or data.get("wxPhrase", {}).get("day") if isinstance(data.get("wxPhrase"), dict) else None
+                or "No Data"
+            )
+
+            icon_file = icon_lookup.get(icon_code, {'iconFile': 'BlankIcon.png', 'textModifier': fallback_phrase})
             icon_filename = icon_file.get('iconFile', 'BlankIcon.png').replace('.png', '.apng')
             icon_path = f"./assets/wxscanxl/icons/{icon_filename}"
-            wxPhrase = icon_file.get("textModifier", "No Data")
+            wxPhrase = icon_file.get("textModifier", fallback_phrase)
             icon = Image.open(icon_path).convert("RGBA")
             
             # Calculate icon position and center early since it's used for temperature positioning
@@ -569,19 +583,20 @@ def generate_weather_image(location, provider_logo_file, background_file, width=
             )
             
             cond_font = ImageFont.truetype(font_path("Berthold Akzidenz Grotesk BE Bold.otf"), 16)
-            if len(wxPhrase) > 15:
-                words = wxPhrase.split()
+            wxPhrase_display = wxPhrase or "No Data"
+            if len(wxPhrase_display) > 15:
+                words = wxPhrase_display.split()
                 split_index = len(words) // 2
                 while split_index < len(words) - 1 and len(" ".join(words[split_index:])) < 5:
                     split_index -= 1
-                wxPhrase = " ".join(words[:split_index]) + "\n" + " ".join(words[split_index:])
+                wxPhrase_display = " ".join(words[:split_index]) + "\n" + " ".join(words[split_index:])
 
-            bbox = cond_font.getbbox(wxPhrase)
+            bbox = cond_font.getbbox(wxPhrase_display)
             text_height = bbox[3] - bbox[1]
             center_y = 250
             start_y = math.floor(center_y - (text_height / 2))
             
-            draw_condensed_text_with_shadow(draw, background, (icon_center_x, start_y), str(data['wxPhrase']['day']['short']).upper().replace('AM', ''), cond_font, istarBlue, condense_factor=.9, align="center")
+            draw_condensed_text_with_shadow(draw, background, (icon_center_x, start_y), wxPhrase_display.upper().replace('AM', ''), cond_font, istarBlue, condense_factor=.9, align="center")
             draw_condensed_text_with_shadow(draw, background, (icon_center_x, 130), str(data['weekday'][:3]).upper(), cond_font, istarBlue, condense_factor=1, align="center")
             
             background.paste(icon, (icon_x, icon_y), icon)
@@ -625,6 +640,7 @@ def generate_weather_image(location, provider_logo_file, background_file, width=
             i = i+1
     
     provider_logo = Image.open(provider_logo_file).convert("RGBA")
+    provider_logo.thumbnail(MAX_LOGO_SIZE, Image.LANCZOS)
     logo_x = background.width - provider_logo.width - 20
     logo_y = background.height - provider_logo.height - 20
     background.alpha_composite(provider_logo, (58, 402))

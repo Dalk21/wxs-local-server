@@ -16,7 +16,7 @@ import slides.splash
 import slides.provider
 import slides.radar
 
-BROKER_HOST = "192.168.50.101"
+BROKER_HOST = "192.168.1.12"
 BROKER_PORT = 8080
 API_KEY = "b63e4baafd92c9e03f888927d8741d59"
 

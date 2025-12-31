@@ -9,6 +9,7 @@ ASSETS_DIR = BASE_DIR / "assets" / "wxscanxl"
 BACKGROUND_PATH = ASSETS_DIR / "provider.png"
 FONT_PATH = ASSETS_DIR / "font" / "Berthold Akzidenz Grotesk BE Medium Extended.otf"
 NOLOGO_PATH = ASSETS_DIR / "nologo.png"
+MAX_LOGO_SIZE = (184, 78)
 
 _TEXT_COLOR = ImageColor.getrgb("#e8e8e8")
 _SHADOW_COLOR = (0, 0, 0, 255)
@@ -75,6 +76,7 @@ def generate_provider_slide(headend_id: str, provider_logo_file: str, width: int
     if not logo_path.exists():
         logo_path = NOLOGO_PATH
     provider_logo = Image.open(logo_path).convert("RGBA")
+    provider_logo.thumbnail(MAX_LOGO_SIZE, Image.LANCZOS)
     background.alpha_composite(provider_logo, _LOGO_POS)
 
     output_path = f"./out/{headend_id}/provider.png"

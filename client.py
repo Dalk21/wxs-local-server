@@ -11,8 +11,8 @@ import random
 from PIL import Image
 
 # Connection defaults (overridable via env vars)
-MQTT_HOST = os.getenv("MQTT_HOST", "expatriates2.opentele.lol")
-MQTT_PORT = int(os.getenv("MQTT_PORT", "443"))
+MQTT_HOST = os.getenv("MQTT_HOST", "localhost")
+MQTT_PORT = int(os.getenv("MQTT_PORT", "8080"))
 MQTT_USERNAME = os.getenv("MQTT_USERNAME", "")
 MQTT_PASSWORD = os.getenv("MQTT_PASSWORD", "b63e4baafd92c9e03f888927d8741d59")
 MQTT_WS_PATH = os.getenv("MQTT_WS_PATH", "/")

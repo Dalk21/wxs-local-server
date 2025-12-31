@@ -9,6 +9,7 @@ ASSETS_DIR = BASE_DIR / "assets" / "wxscanxl"
 BACKGROUND_PATH = ASSETS_DIR / "splash.png"
 FONT_PATH = ASSETS_DIR / "font" / "Berthold Akzidenz Grotesk BE Medium Condensed.otf"
 NOLOGO_PATH = ASSETS_DIR / "nologo.png"
+MAX_LOGO_SIZE = (184, 78)
 
 def _load_splash_text(config_path: Optional[str]) -> Optional[str]:
     if not config_path:
@@ -47,6 +48,7 @@ def generate_splash_slide(headend_id: str, provider_logo_file: str, width: int =
         if not provider_logo_path.exists():
             provider_logo_path = NOLOGO_PATH
         provider_logo = Image.open(provider_logo_path).convert("RGBA")
+        provider_logo.thumbnail(MAX_LOGO_SIZE, Image.LANCZOS)
         base.alpha_composite(provider_logo, (58, 402))
 
         output_path = f"./out/{headend_id}/splash.png"
@@ -79,6 +81,7 @@ def generate_splash_slide(headend_id: str, provider_logo_file: str, width: int =
         provider_logo_path = NOLOGO_PATH
 
     provider_logo = Image.open(provider_logo_path).convert("RGBA")
+    provider_logo.thumbnail(MAX_LOGO_SIZE, Image.LANCZOS)
     base.alpha_composite(provider_logo, (58, 402))
 
     output_path = f"./out/{headend_id}/splash.png"

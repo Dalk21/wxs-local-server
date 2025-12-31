@@ -479,10 +479,19 @@ def generate_weather_image(location, provider_logo_file, background_file, width=
     
     config_data = None
     actual_background_file = background_file
+    locations = []
     if config_path:
         try:
             with open(config_path, 'r') as f:
                 config_data = yaml.safe_load(f) or {}
+
+            location_cfg = config_data.get('location', {})
+            primary_loc = location_cfg.get('primary')
+            secondary_locs = location_cfg.get('secondary') or []
+            if primary_loc:
+                locations.append(primary_loc)
+            if isinstance(secondary_locs, (list, tuple)):
+                locations.extend([loc for loc in secondary_locs if loc])
 
             custom_bg = config_data.get('custom_assets', {}).get('backgrounds', {}).get('cc')
             if custom_bg:
@@ -496,6 +505,13 @@ def generate_weather_image(location, provider_logo_file, background_file, width=
                 overlay_path = overlay_no_logo
         except Exception as e:
             print(f"Warning: Could not load config from {config_path}: {e}")
+
+    if not locations:
+        if isinstance(location, (list, tuple)):
+            locations = list(location)
+        elif location:
+            locations = [location]
+    locations = locations[:4] or ["New York, NY"]
 
     background_path = Path(actual_background_file)
     background_exists = background_path.exists()
@@ -523,7 +539,7 @@ def generate_weather_image(location, provider_logo_file, background_file, width=
     
     draw = ImageDraw.Draw(background)
     i = 0
-    for loc in location:
+    for loc in locations:
         if i > 3:
             break
         else:
@@ -615,6 +631,7 @@ def generate_weather_image(location, provider_logo_file, background_file, width=
         i = i+1
     
     provider_logo = Image.open(provider_logo_file).convert("RGBA")
+    provider_logo.thumbnail((184, 78), Image.LANCZOS)
     logo_x = background.width - provider_logo.width - 20
     logo_y = background.height - provider_logo.height - 20
     background.alpha_composite(provider_logo, (58, 402))

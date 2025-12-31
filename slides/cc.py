@@ -9,6 +9,7 @@ from zoneinfo import ZoneInfo
 BASE_DIR = Path(__file__).resolve().parent.parent
 ASSETS_DIR = BASE_DIR / "assets"
 FONTS_DIR = ASSETS_DIR / "wxscanxl" / "font"
+MAX_LOGO_SIZE = (184, 78)
 
 def font_path(filename: str) -> str:
     return str(FONTS_DIR / filename)
@@ -610,6 +611,7 @@ def generate_weather_image(location, provider_logo_file, background_file, width=
         )
     
     provider_logo = Image.open(provider_logo_file).convert("RGBA")
+    provider_logo.thumbnail(MAX_LOGO_SIZE, Image.LANCZOS)
     logo_x = background.width - provider_logo.width - 20
     logo_y = background.height - provider_logo.height - 20
     background.alpha_composite(provider_logo, (58, 402))

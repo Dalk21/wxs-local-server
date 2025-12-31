@@ -6,6 +6,8 @@ import yaml
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+MAX_LOGO_SIZE = (184, 78)
+
 icon_lookup = {
  400: {'iconFile': 'Ts.png', 'textModifier': 'Thunderstorm'},
  401: {'iconFile': 'Ts.png', 'textModifier': 'Light Rain with Thunder'},
@@ -656,6 +658,7 @@ def generate_weather_image(location, provider_logo_file, background_file, width=
         y_offset += 54
     """
     provider_logo = Image.open(provider_logo_file).convert("RGBA")
+    provider_logo.thumbnail(MAX_LOGO_SIZE, Image.LANCZOS)
     logo_x = background.width - provider_logo.width - 20
     logo_y = background.height - provider_logo.height - 20
     background.alpha_composite(provider_logo, (58, 402))
