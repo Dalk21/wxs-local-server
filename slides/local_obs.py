@@ -453,7 +453,33 @@ def fetch_weather_data(location="55433"):
     response.raise_for_status()
     return response.json()
 
-def generate_weather_image(location, provider_logo_file, background_file, width=720, height=480, headend_id=000000, config_path=None):
+def _select_locations(location, config_path, offset=0, count=4):
+    locations = []
+    if config_path:
+        try:
+            with open(config_path, 'r') as f:
+                config_data = yaml.safe_load(f) or {}
+
+            location_cfg = config_data.get('location', {})
+            secondary_locs = location_cfg.get('secondary') or []
+            if isinstance(secondary_locs, (list, tuple)):
+                locations.extend([loc for loc in secondary_locs if loc])
+        except Exception as e:
+            print(f"Warning: Could not load config from {config_path}: {e}")
+
+    if not locations:
+        if isinstance(location, (list, tuple)):
+            locations = [loc for loc in location if loc]
+        elif location:
+            locations = [location]
+
+    selected = locations[offset:offset + count]
+    while len(selected) < count:
+        selected.append(None)
+    return selected
+
+
+def generate_weather_image(location, provider_logo_file, background_file, width=720, height=480, headend_id=000000, config_path=None, offset=0, suffix=""):
     """
     Generate a weather conditions image.
     
@@ -479,19 +505,11 @@ def generate_weather_image(location, provider_logo_file, background_file, width=
     
     config_data = None
     actual_background_file = background_file
-    locations = []
+    locations = _select_locations(location, config_path, offset=offset, count=4)
     if config_path:
         try:
             with open(config_path, 'r') as f:
                 config_data = yaml.safe_load(f) or {}
-
-            location_cfg = config_data.get('location', {})
-            primary_loc = location_cfg.get('primary')
-            secondary_locs = location_cfg.get('secondary') or []
-            if primary_loc:
-                locations.append(primary_loc)
-            if isinstance(secondary_locs, (list, tuple)):
-                locations.extend([loc for loc in secondary_locs if loc])
 
             custom_bg = config_data.get('custom_assets', {}).get('backgrounds', {}).get('cc')
             if custom_bg:
@@ -505,13 +523,6 @@ def generate_weather_image(location, provider_logo_file, background_file, width=
                 overlay_path = overlay_no_logo
         except Exception as e:
             print(f"Warning: Could not load config from {config_path}: {e}")
-
-    if not locations:
-        if isinstance(location, (list, tuple)):
-            locations = list(location)
-        elif location:
-            locations = [location]
-    locations = locations[:4] or ["New York, NY"]
 
     background_path = Path(actual_background_file)
     background_exists = background_path.exists()
@@ -538,12 +549,10 @@ def generate_weather_image(location, provider_logo_file, background_file, width=
     background.alpha_composite(overlay, (0, 0))
     
     draw = ImageDraw.Draw(background)
-    i = 0
-    for loc in locations:
-        if i > 3:
-            break
-        else:
-            data = fetch_weather_data(loc)
+    for i, loc in enumerate(locations):
+        if not loc:
+            continue
+        data = fetch_weather_data(loc)
         icon_code = int(str(data["iconExtended"]))
         icon_file = icon_lookup.get(icon_code, {'iconFile': 'BlankIcon.png', 'textModifier': 'No Data'})
         icon_filename = icon_file.get('iconFile', 'BlankIcon.png').replace('.png', '.apng')
@@ -628,7 +637,7 @@ def generate_weather_image(location, provider_logo_file, background_file, width=
                 condense_factor=.98,
                 align="right",
             )
-        i = i+1
+        # advance to next slot
     
     provider_logo = Image.open(provider_logo_file).convert("RGBA")
     provider_logo.thumbnail((184, 78), Image.LANCZOS)
@@ -636,7 +645,7 @@ def generate_weather_image(location, provider_logo_file, background_file, width=
     logo_y = background.height - provider_logo.height - 20
     background.alpha_composite(provider_logo, (58, 402))
     
-    output_path = f"./out/{headend_id}/xl_regional_obs.png"
+    output_path = f"./out/{headend_id}/xl_regional_obs{suffix}.png"
 
     import os
     if not os.path.exists(output_path):

@@ -1,42 +1,38 @@
-headend_id: "022737"
-access_key: "4dc77e24801e8d21ea9ef72a9506ba0f"
-location:
-  primary: "Harrison, AR"
-  secondary:
-    - "Springdale, AR"
-    - "Bentonville, AR"
-
-splash-loc: "Harrison"
-
-lineup:
-  - "splash"
-  - "provider"
-  - "cc"
-  - "36hr"
-  - "golf"
-  - "airport"
-
-provider:
-  name: "Cox Digital Cable"
-  logo: "providerlogo.png"
-
-products:
-  provider: true
-  splash: true
-  cc: true  
-  36hr: true
-  golf: true
-  airport: true
-
-custom_assets:
-  enabled: true
-  backgrounds:
-    cc: "Background.png"
-    36hr: "Background.png"
-    golf: "Background.png"
-    airport: "Background.png"
-
-output:
-  path: "out/824197/"
-  resolution: "3:2"
-  logo-section: False
+duration: {}
+location:
+  primary: Harrison, AR
+  secondary:
+  - Springdale, AR
+  - Bentonville, AR
+  - Fayetteville, AR
+  - Cabot, AR
+  - Searcy, AR
+  - Bryant, AR
+  - Lonoke, AR
+  - Branson, MO
+splash-loc: Harrison
+products:
+  cc: true
+  36hr: true
+  extended: true
+  regional_obs: true
+  almanac: true
+  splash: true
+  provider: true
+  radar: true
+lineup:
+- splash
+- provider
+- cc
+- regional_obs
+- radar
+- 36hr
+- extended
+- almanac
+provider:
+  name: Cox Digital Cable
+  logo: providerlogo.png
+headend_id: '022737'
+output:
+  resolution: '3:2'
+  logo-section: true

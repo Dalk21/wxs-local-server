@@ -12,6 +12,7 @@ import slides.ext_3
 import slides.cc
 import slides.extd_fcst
 import slides.local_obs
+import slides.local_obs2
 import slides.splash
 import slides.provider
 import slides.radar
@@ -22,6 +23,24 @@ API_KEY = "b63e4baafd92c9e03f888927d8741d59"
 
 active_headends = {}
 
+DEFAULT_HEADEND_ID = "000000"
+
+
+def _normalize_headend_id(raw_headend: str):
+    """Normalize headend id to 6 digits or fall back to default.
+
+    - If the id is not all digits or exceeds 6 chars, return default and flag to use default config.
+    - If the id is shorter than 6 digits, left-pad with zeros.
+    """
+    if not raw_headend or not str(raw_headend).isdigit():
+        return DEFAULT_HEADEND_ID, True
+
+    raw_headend = str(raw_headend)
+    if len(raw_headend) > 6:
+        return DEFAULT_HEADEND_ID, True
+
+    return raw_headend.zfill(6), False
+
 def load_headend_config(headend_id):
     """Load configuration for a specific headend"""
     config_path = f"data/{headend_id}/config.yaml"
@@ -31,6 +50,15 @@ def load_headend_config(headend_id):
     except Exception as e:
         print(f"Error loading config for {headend_id}: {e}")
         return None
+
+
+def load_default_config():
+    try:
+        with open("newconf.yaml", "r") as f:
+            return yaml.safe_load(f)
+    except Exception as e:
+        print(f"Error loading default config: {e}")
+        return {}
 
 def save_headend_config(headend_id, config_data):
     """Save configuration for a specific headend"""
@@ -157,6 +185,7 @@ def generate_slides_for_headend(headend_id, config):
     products = config.get('products', {})
     products.setdefault('splash', True)
     products.setdefault('provider', False)
+    products.setdefault('radar', False)
     config_path = f"data/{headend_id}/config.yaml"
     custom_assets = config.get('custom_assets', {}) if isinstance(config, dict) else {}
 
@@ -301,6 +330,19 @@ def generate_slides_for_headend(headend_id, config):
             if output_file:
                 generated_files.append(output_file)
                 print(f"Generated Regional OBS slide: {output_file}")
+
+            output_file2 = slides.local_obs2.generate_weather_image(
+                location=locationsForRegional,
+                provider_logo_file=provider_logo,
+                background_file=bg_file,
+                width = width,
+                height = height,
+                headend_id=headend_id,
+                config_path=config_path
+            )
+            if output_file2:
+                generated_files.append(output_file2)
+                print(f"Generated Regional OBS slide 2: {output_file2}")
         except Exception as e:
             print(f"Error generating Regional OBS slide: {e}")
 
@@ -402,9 +444,10 @@ def on_message(client, userdata, msg):
     topic = msg.topic
     
     if topic.startswith("uploads/"):
-        headend_id = topic.split("/")[1]
+        incoming_headend = topic.split("/")[1]
+        headend_id, force_default = _normalize_headend_id(incoming_headend)
         print(f"\n{'='*60}")
-        print(f"Received upload for headend: {headend_id}")
+        print(f"Received upload for headend: {incoming_headend} (normalized: {headend_id})")
         print(f"{'='*60}")
         
         temp_zip_path = f"./tmp/upload_{headend_id}_{int(time.time())}.zip"
@@ -432,12 +475,10 @@ def on_message(client, userdata, msg):
             
             os.remove(temp_zip_path)
             
-            config = load_headend_config(headend_id)
+            config = load_headend_config(headend_id) if not force_default else None
             if not config:
-                print(f"no configuration found for headend {headend_id}")
-                config = {}
-                #print(f"{'='*60}\n")
-                #return
+                print(f"No valid configuration found or headend rejected; using default config")
+                config = load_default_config()
             
             print(f"\nGenerating slides for headend {headend_id}...")
             generated_files = generate_slides_for_headend(headend_id, config)
@@ -464,7 +505,7 @@ def on_subscribe(client, userdata, mid, granted_qos):
     """Callback when subscription is confirmed"""
     print(f"Subscription confirmed (mid: {mid}, QoS: {granted_qos})")
 
-client = mqtt.Client(client_id="wxs_xl_publisher", transport="websockets")
+client = mqtt.Client(client_id="wxs_xl_publisher")
 client.username_pw_set(username="", password=API_KEY)
 
 client.on_connect = on_connect
